@@ -1,0 +1,259 @@
+-- HyronGUI | Full Integrated Library (One File)
+
+local Library = {}
+Library.__index = Library
+
+-- Services
+local Players = game:GetService("Players")
+local UIS = game:GetService("UserInputService")
+local LocalPlayer = Players.LocalPlayer
+
+----------------------------------------------------------------
+-- DRAG FUNCTION
+----------------------------------------------------------------
+local function MakeDraggable(frame, handle)
+    local dragging = false
+    local startPos, startInput
+
+    handle.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 then
+            dragging = true
+            startInput = input.Position
+            startPos = frame.Position
+        end
+    end)
+
+    UIS.InputChanged:Connect(function(input)
+        if dragging and input.UserInputType == Enum.UserInputType.MouseMovement then
+            local delta = input.Position - startInput
+            frame.Position = UDim2.new(
+                startPos.X.Scale,
+                startPos.X.Offset + delta.X,
+                startPos.Y.Scale,
+                startPos.Y.Offset + delta.Y
+            )
+        end
+    end)
+
+    UIS.InputEnded:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 then
+            dragging = false
+        end
+    end)
+end
+
+----------------------------------------------------------------
+-- CREATE WINDOW GUI (UNCHANGED STYLE)
+----------------------------------------------------------------
+local function CreateWindowGui()
+    local gui = {}
+
+    gui.ScreenGui = Instance.new("ScreenGui")
+    gui.ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+    gui.ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+
+    gui.MainFrame = Instance.new("Frame", gui.ScreenGui)
+    gui.MainFrame.Name = "MainFrame"
+    gui.MainFrame.Active = true
+    gui.MainFrame.BorderSizePixel = 0
+    gui.MainFrame.BackgroundColor3 = Color3.fromRGB(14,14,14)
+    gui.MainFrame.AnchorPoint = Vector2.new(0.5,0.5)
+    gui.MainFrame.Size = UDim2.new(0.5,0,0.8,0)
+    gui.MainFrame.Position = UDim2.new(0.51603,0,0.48639,0)
+    Instance.new("UICorner", gui.MainFrame).CornerRadius = UDim.new(0,20)
+
+    gui.TopBar = Instance.new("Frame", gui.MainFrame)
+    gui.TopBar.Name = "TopBar"
+    gui.TopBar.BorderSizePixel = 0
+    gui.TopBar.BackgroundColor3 = Color3.fromRGB(15,15,15)
+    gui.TopBar.Size = UDim2.new(0.99777,0,0.13615,0)
+    Instance.new("UICorner", gui.TopBar).CornerRadius = UDim.new(0,20)
+
+    gui.Minimize = Instance.new("TextButton", gui.TopBar)
+    gui.Minimize.Name = "MinimizedButton"
+    gui.Minimize.Text = "➖"
+    gui.Minimize.TextScaled = true
+    gui.Minimize.BackgroundTransparency = 1
+    gui.Minimize.Size = UDim2.new(0.09237,0,0.75,0)
+    gui.Minimize.Position = UDim2.new(0.80321,0,0.16667,0)
+
+    gui.Close = Instance.new("TextButton", gui.TopBar)
+    gui.Close.Name = "CloseButtom"
+    gui.Close.Text = "✖️"
+    gui.Close.TextScaled = true
+    gui.Close.BackgroundTransparency = 1
+    gui.Close.Size = UDim2.new(0.08835,0,0.75,0)
+    gui.Close.Position = UDim2.new(0.90361,0,0.16667,0)
+
+    gui.Tabs = Instance.new("ScrollingFrame", gui.MainFrame)
+    gui.Tabs.Name = "Tabs"
+    gui.Tabs.BackgroundTransparency = 1
+    gui.Tabs.ScrollBarImageTransparency = 1
+    gui.Tabs.Size = UDim2.new(0.2805,0,0.82255,0)
+    gui.Tabs.Position = UDim2.new(0.01603,0,0.13615,0)
+
+    gui.TabTemplate = Instance.new("TextButton", gui.Tabs)
+    gui.TabTemplate.Visible = false
+    gui.TabTemplate.Size = UDim2.new(0,128,0,28)
+    gui.TabTemplate.BackgroundColor3 = Color3.fromRGB(49,49,49)
+    gui.TabTemplate.TextColor3 = Color3.new(1,1,1)
+    Instance.new("UICorner", gui.TabTemplate).CornerRadius = UDim.new(0,10)
+
+    gui.Elements = Instance.new("ScrollingFrame", gui.MainFrame)
+    gui.Elements.Name = "Elements "
+    gui.Elements.Size = UDim2.new(0.66117,0,0.82823,0)
+    gui.Elements.Position = UDim2.new(0.30454,0,0.13615,0)
+
+    gui.SectionTemplate = Instance.new("TextLabel", gui.Elements)
+    gui.SectionTemplate.Visible = false
+    gui.SectionTemplate.TextColor3 = Color3.new(1,1,1)
+    Instance.new("UIStroke", gui.SectionTemplate).Thickness = 4
+
+    return gui
+end
+
+----------------------------------------------------------------
+-- CREATE OPEN BUTTON GUI
+----------------------------------------------------------------
+local function CreateOpenGui()
+    local gui = {}
+
+    gui.ScreenGui = Instance.new("ScreenGui")
+    gui.ScreenGui.Parent = LocalPlayer.PlayerGui
+
+    gui.OpenFrame = Instance.new("Frame", gui.ScreenGui)
+    gui.OpenFrame.BackgroundTransparency = 1
+    gui.OpenFrame.Size = UDim2.new(0.20036,0,0.14068,0)
+    gui.OpenFrame.Position = UDim2.new(0.502,0,-0.02253,0)
+
+    gui.DraggingLabel = Instance.new("TextLabel", gui.OpenFrame)
+    gui.DraggingLabel.Text = "➕"
+    gui.DraggingLabel.TextScaled = true
+    gui.DraggingLabel.BackgroundColor3 = Color3.fromRGB(21,21,21)
+    gui.DraggingLabel.TextColor3 = Color3.new(1,1,1)
+    gui.DraggingLabel.Size = UDim2.new(0.39,0,1.03,0)
+    Instance.new("UICorner", gui.DraggingLabel).CornerRadius = UDim.new(0,20)
+    Instance.new("UIStroke", gui.DraggingLabel).Thickness = 5
+
+    gui.OpenButton = Instance.new("TextButton", gui.OpenFrame)
+    gui.OpenButton.Text = "   Hyron"
+    gui.OpenButton.TextColor3 = Color3.new(1,1,1)
+    gui.OpenButton.BackgroundColor3 = Color3.fromRGB(21,21,21)
+    gui.OpenButton.Size = UDim2.new(0.93,0,1.03,0)
+    gui.OpenButton.Position = UDim2.new(0.24,0,0,0)
+    Instance.new("UICorner", gui.OpenButton).CornerRadius = UDim.new(0,20)
+    Instance.new("UIStroke", gui.OpenButton).Thickness = 5
+
+    return gui
+end
+
+----------------------------------------------------------------
+-- CREATE WINDOW (PUBLIC)
+----------------------------------------------------------------
+function Library:CreateWindow()
+    local self = setmetatable({}, Library)
+
+    self.WindowGui = CreateWindowGui()
+    self.OpenGui = CreateOpenGui()
+    self.OpenGui.ScreenGui.Enabled = false
+
+    MakeDraggable(self.WindowGui.MainFrame, self.WindowGui.TopBar)
+    MakeDraggable(self.OpenGui.OpenFrame, self.OpenGui.DraggingLabel)
+
+    self.WindowGui.Minimize.MouseButton1Click:Connect(function()
+        self.WindowGui.ScreenGui.Enabled = false
+        self.OpenGui.ScreenGui.Enabled = true
+    end)
+
+    self.WindowGui.Close.MouseButton1Click:Connect(function()
+        self.WindowGui.ScreenGui:Destroy()
+        if self.OpenGui.ScreenGui then
+            self.OpenGui.ScreenGui:Destroy()
+        end
+    end)
+
+    self.OpenGui.OpenButton.MouseButton1Click:Connect(function()
+        self.OpenGui.ScreenGui:Destroy()
+        self.WindowGui.ScreenGui.Enabled = true
+    end)
+
+    Instance.new("UIListLayout", self.WindowGui.Tabs).Padding = UDim.new(0,6)
+    Instance.new("UIListLayout", self.WindowGui.Elements).Padding = UDim.new(0,10)
+
+    function self:AddTab(name)
+        return Library._AddTab(self, name)
+    end
+
+    return self
+end
+
+----------------------------------------------------------------
+-- API: TAB / SECTION / ELEMENTS
+----------------------------------------------------------------
+function Library._AddTab(self, name)
+    local tab = {}
+
+    local btn = self.WindowGui.TabTemplate:Clone()
+    btn.Visible = true
+    btn.Text = name
+    btn.Parent = self.WindowGui.Tabs
+
+    local container = Instance.new("Frame", self.WindowGui.Elements)
+    container.BackgroundTransparency = 1
+    container.Size = UDim2.new(1,0,1,0)
+    container.Visible = false
+    Instance.new("UIListLayout", container).Padding = UDim.new(0,8)
+
+    btn.MouseButton1Click:Connect(function()
+        for _, v in ipairs(self.WindowGui.Elements:GetChildren()) do
+            if v:IsA("Frame") then
+                v.Visible = false
+            end
+        end
+        container.Visible = true
+    end)
+
+    function tab:AddSection(text)
+        local label = self.WindowGui.SectionTemplate:Clone()
+        label.Visible = true
+        label.Text = text
+        label.Parent = container
+
+        local section = {}
+
+        function section:AddToggle(t, cb)
+            local b = Instance.new("TextButton", container)
+            local state = false
+            b.Text = "[ OFF ] "..t
+            b.MouseButton1Click:Connect(function()
+                state = not state
+                b.Text = (state and "[ ON ] " or "[ OFF ] ")..t
+                cb(state)
+            end)
+        end
+
+        function section:AddButton(t, cb)
+            local b = Instance.new("TextButton", container)
+            b.Text = t
+            b.MouseButton1Click:Connect(cb)
+        end
+
+        function section:AddDropdown(t, opts, cb)
+            local b = Instance.new("TextButton", container)
+            b.Text = t
+            for _, o in ipairs(opts) do
+                local ob = Instance.new("TextButton", container)
+                ob.Text = o
+                ob.MouseButton1Click:Connect(function()
+                    cb(o)
+                end)
+            end
+        end
+
+        return section
+    end
+
+    return tab
+end
+
+return Library
